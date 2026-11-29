@@ -63,7 +63,7 @@ export interface PlanResult {
 export async function generatePlan(req: PlanRequest, allowAi = aiEnabled()): Promise<PlanResult> {
   if (!allowAi) return { plan: generateDemoPlan(req), mode: "demo" };
 
-  const client = new Anthropic();
+  const client = new Anthropic({ ...(process.env.ANTHROPIC_WORKSPACE_ID?.trim() ? { defaultHeaders: { "anthropic-workspace-id": process.env.ANTHROPIC_WORKSPACE_ID.trim() } } : {}) });
   const user = [
     `Goal: ${GOALS[req.goal]}`,
     `Experience: ${LEVELS[req.level]}`,
