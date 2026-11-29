@@ -1,3 +1,4 @@
+import { LegalLinks } from "./LegalLinks";
 import Link from "next/link";
 
 export function Footer() {
@@ -10,6 +11,7 @@ export function Footer() {
           <Link href="/plan" className="hover:text-slate-300">AI Plan</Link>
           <a href="https://github.com/BhargavKJani/ai-fitness-coach" className="hover:text-slate-300">GitHub</a>
         </div>
+        <LegalLinks />
       </div>
     </footer>
   );
