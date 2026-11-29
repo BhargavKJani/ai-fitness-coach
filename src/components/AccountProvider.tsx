@@ -28,6 +28,20 @@ export function useAccount(): AccountState {
   return v;
 }
 
+/** Remove sign-in codes or tokens from the address bar once Supabase has read them. */
+function stripAuthParams() {
+  const u = new URL(window.location.href);
+  const dirtyHash = /access_token|refresh_token|provider_token|error_description/.test(u.hash);
+  const dirtyQuery = u.searchParams.has("code") || u.searchParams.has("error_description");
+  if (!dirtyHash && !dirtyQuery) return;
+  u.searchParams.delete("code");
+  u.searchParams.delete("error");
+  u.searchParams.delete("error_code");
+  u.searchParams.delete("error_description");
+  if (dirtyHash) u.hash = "";
+  window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash);
+}
+
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [billing, setBilling] = useState(false);
@@ -80,14 +94,18 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const sb = supabaseBrowser();
     if (!billing || !sb) return;
     // Fires INITIAL_SESSION straight away, then on every sign-in, sign-out and token refresh.
-    const { data } = sb.auth.onAuthStateChange(() => void refresh());
+    const { data } = sb.auth.onAuthStateChange(() => {
+      stripAuthParams();
+      void refresh();
+    });
     return () => data.subscription.unsubscribe();
   }, [billing, refresh]);
 
   const signIn = useCallback(async () => {
     const sb = supabaseBrowser();
     if (!sb) return;
-    await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.href } });
+    // Come back to this page without any old sign-in parameters or hash.
+    await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + window.location.pathname } });
   }, []);
 
   const signOut = useCallback(async () => {
