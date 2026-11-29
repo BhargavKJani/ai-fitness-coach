@@ -12,6 +12,9 @@ export interface AccountState {
   /** Claude is available to users with an AI session. */
   ai: boolean;
   email: string | null;
+  /** Name and photo from the user's Google account. */
+  name: string | null;
+  avatar: string | null;
   account: Account | null;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -47,6 +50,8 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const [billing, setBilling] = useState(false);
   const [ai, setAi] = useState(false);
   const [email, setEmail] = useState<string | null>(null);
+  const [name, setName] = useState<string | null>(null);
+  const [avatar, setAvatar] = useState<string | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
 
   const token = useCallback(async () => {
@@ -57,12 +62,22 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
-    const t = await token();
+    const sb = supabaseBrowser();
+    const { data } = sb ? await sb.auth.getSession() : { data: { session: null } };
+    const session = data.session;
+    const t = session?.access_token ?? "";
     if (!t) {
       setEmail(null);
+      setName(null);
+      setAvatar(null);
       setAccount(null);
       return;
     }
+    const meta = (session?.user.user_metadata ?? {}) as Record<string, unknown>;
+    const str = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+    setName(str(meta.full_name) ?? str(meta.name));
+    setAvatar(str(meta.avatar_url) ?? str(meta.picture));
+    setEmail(session?.user.email ?? null);
     try {
       const res = await fetch("/api/billing/me", { headers: { Authorization: `Bearer ${t}` }, cache: "no-store" });
       if (!res.ok) throw new Error(String(res.status));
@@ -72,7 +87,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     } catch {
       setAccount(null);
     }
-  }, [token]);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -111,12 +126,14 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await supabaseBrowser()?.auth.signOut();
     setEmail(null);
+    setName(null);
+    setAvatar(null);
     setAccount(null);
   }, []);
 
   const value = useMemo(
-    () => ({ ready, billing, ai, email, account, signIn, signOut, refresh, token }),
-    [ready, billing, ai, email, account, signIn, signOut, refresh, token],
+    () => ({ ready, billing, ai, email, name, avatar, account, signIn, signOut, refresh, token }),
+    [ready, billing, ai, email, name, avatar, account, signIn, signOut, refresh, token],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
