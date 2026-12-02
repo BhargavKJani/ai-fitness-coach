@@ -67,12 +67,14 @@ export function BillingPricing({ compact = false }: { compact?: boolean }) {
         description: `${plan.name} · ${plan.durationLabel}`,
         prefill: { email: order.email ?? acc.email ?? "" },
         theme: { color: THEME.accent2 },
-        // UPI only: GPay, PhonePe, Paytm, BHIM and any UPI app, by QR or app.
+        // UPI first (GPay, PhonePe, Paytm, any UPI app). Other methods stay available below it, because
+        // a UPI-only checkout shows "No appropriate payment method found" on computers: UPI apps open
+        // only on phones, typed UPI IDs are retired, and UPI QR must be switched on for the account.
         config: {
           display: {
             blocks: { upi: { name: "Pay with UPI", instruments: [{ method: "upi" }] } },
             sequence: ["block.upi"],
-            preferences: { show_default_blocks: false },
+            preferences: { show_default_blocks: true },
           },
         },
         handler: async (r: RazorpayResponse) => {
@@ -188,7 +190,7 @@ export function BillingPricing({ compact = false }: { compact?: boolean }) {
                     onClick={() => void buy(c.id as PaidPlanId)}
                     data-testid={`buy-${c.id}`}
                   >
-                    {busy === c.id ? "Opening UPI…" : !current ? `Sign in to buy · ${c.price}` : active ? `Add another · ${c.price}` : `Pay ${c.price} with UPI`}
+                    {busy === c.id ? "Opening payment…" : !current ? `Sign in to buy · ${c.price}` : active ? `Add another · ${c.price}` : `Pay ${c.price}`}
                   </button>
                 )}
               </div>
