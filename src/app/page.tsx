@@ -4,7 +4,8 @@ import { Pricing } from "@/components/Pricing";
 
 const FEATURES = [
   { icon: "🎯", title: "Rep counting that's honest", body: "Joint-angle state machines only count full range-of-motion reps. Half reps get flagged, not counted." },
-  { icon: "🧠", title: "Live form coaching", body: "Instant cues like “Go lower”, “Keep your back straight” and “Keep your elbow tucked” as you move." },
+  { icon: "🔊", title: "Voice coach in Hindi or English", body: "Your coach counts every rep out loud and calls “Go lower” or “कमर सीधी रखिए” as you move, so you never look at the screen." },
+  { icon: "🍛", title: "AI Indian meal plan", body: "Veg, Jain, egg or non-veg: a 7-day home-cooked menu sized to your calories and protein, with a grocery list for WhatsApp." },
   { icon: "🦴", title: "Neon skeleton overlay", body: "33-point MediaPipe pose tracking drawn over your camera feed, with the active joints highlighted." },
   { icon: "🔒", title: "Private by design", body: "Pose detection runs fully in your browser via WebAssembly. Your video never leaves your device." },
   { icon: "📈", title: "Streaks, stats & history", body: "Timer, calories, form score, daily streaks and a history dashboard to keep you coming back." },

@@ -7,7 +7,7 @@ export const SITE = {
   accent: "#22d3ee",
   accent2: "#e879f9",
   background: "#030712",
-  routes: ["/", "/workout", "/plan", "/dashboard", "/pricing"],
+  routes: ["/", "/workout", "/plan", "/meals", "/dashboard", "/pricing"],
 };
 
 /** Legal and contact pages, hosted on Bhargav's site and shared by all his apps. */

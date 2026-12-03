@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/workout", label: "Workout" },
   { href: "/dashboard", label: "Dashboard" },
   { href: "/plan", label: "AI Plan" },
+  { href: "/meals", label: "Meal Plan" },
   { href: "/pricing", label: "Pricing" },
 ];
 

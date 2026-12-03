@@ -10,6 +10,17 @@ import { syntheticFrame } from "@/lib/pose/synthetic";
 import { formatDuration, type WorkoutSession } from "@/lib/stats";
 import { newId, store } from "@/lib/storage";
 import { usePro } from "@/lib/useStore";
+import { VOICE_LANGS, VoiceCoach, type VoiceLang } from "@/lib/voice";
+
+const VOICE_KEY = "pulseform.voice";
+const readVoice = (): VoiceLang => {
+  try {
+    const v = localStorage.getItem(VOICE_KEY);
+    return v === "hi" || v === "off" ? v : "en";
+  } catch {
+    return "en";
+  }
+};
 
 type Source = "camera" | "demo";
 type Stage = "setup" | "loading" | "running" | "summary";
@@ -49,6 +60,22 @@ export function WorkoutStudio() {
   const [aspect, setAspect] = useState(4 / 3);
   const [hud, setHud] = useState<Hud | null>(null);
   const [summary, setSummary] = useState<WorkoutSession | null>(null);
+  const storedVoice = useSyncExternalStore(noop, readVoice, () => "en" as VoiceLang);
+  const [voiceChoice, setVoiceState] = useState<VoiceLang | null>(null);
+  const voice = voiceChoice ?? storedVoice;
+  const coachRef = useRef<VoiceCoach | null>(null);
+  const setVoice = (v: VoiceLang) => {
+    setVoiceState(v);
+    if (coachRef.current) {
+      coachRef.current.lang = v;
+      if (v === "off") coachRef.current.stop();
+    }
+    try {
+      localStorage.setItem(VOICE_KEY, v);
+    } catch {
+      /* private mode */
+    }
+  };
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -68,7 +95,10 @@ export function WorkoutStudio() {
     trackerRef.current = null;
   }, []);
 
-  useEffect(() => stopMedia, [stopMedia]);
+  useEffect(() => () => {
+    stopMedia();
+    coachRef.current?.stop();
+  }, [stopMedia]);
 
   const loop = useCallback(
     (src: Source, ex: ExerciseId) => {
@@ -106,6 +136,7 @@ export function WorkoutStudio() {
         }
 
         const s = c.paused ? counter.state : counter.update(lms, c.active);
+        if (!c.paused) coachRef.current?.update(s.reps, s.feedback);
         if (lms) {
           drawSkeleton(ctx, lms, {
             mirror: src === "camera",
@@ -139,6 +170,8 @@ export function WorkoutStudio() {
     setSummary(null);
     setStage("loading");
     counterRef.current = new RepCounter(exercise);
+    coachRef.current?.stop();
+    coachRef.current = new VoiceCoach(voice);
     clock.current = { active: 0, last: 0, paused: false, hudAt: 0, startedAt: new Date().toISOString() };
     setPaused(false);
     let src: Source = source;
@@ -182,6 +215,7 @@ export function WorkoutStudio() {
   function finish() {
     stopMedia();
     const s = counterRef.current?.state;
+    coachRef.current?.finish(s?.reps ?? 0);
     const c = clock.current;
     const session: WorkoutSession = {
       id: newId(),
@@ -273,6 +307,25 @@ export function WorkoutStudio() {
                 >
                   <div className="font-semibold text-white">{label}</div>
                   <div className="text-xs text-slate-400">{sub}</div>
+                </button>
+              ))}
+            </div>
+
+            <h2 className="mt-8 text-sm font-semibold uppercase tracking-widest text-slate-400">3 · Voice coach</h2>
+            <p className="mt-1 text-xs text-slate-500">Counts your reps out loud and calls out form fixes, so you never look at the screen.</p>
+            <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Voice coach language">
+              {VOICE_LANGS.map((l) => (
+                <button
+                  key={l.id}
+                  role="radio"
+                  aria-checked={voice === l.id}
+                  data-testid={`voice-${l.id}`}
+                  onClick={() => setVoice(l.id)}
+                  className={`rounded-full border px-4 py-1.5 text-sm transition ${
+                    voice === l.id ? "border-lime-300/60 bg-lime-400/10 text-lime-100" : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-white/25"
+                  }`}
+                >
+                  {l.id === "off" ? "🔇" : "🔊"} {l.label}
                 </button>
               ))}
             </div>
@@ -378,6 +431,14 @@ export function WorkoutStudio() {
               <span>{def.downThreshold}° full depth</span>
             </div>
           </div>
+
+          <button
+            className="btn-ghost w-full !py-2 text-sm"
+            data-testid="voice-toggle"
+            onClick={() => setVoice(voice === "off" ? "en" : "off")}
+          >
+            {voice === "off" ? "🔇 Voice coach off" : `🔊 Voice coach · ${voice === "hi" ? "हिंदी" : "English"}`}
+          </button>
 
           <div className="grid grid-cols-3 gap-2">
             <button className="btn-ghost !px-2" onClick={togglePause} disabled={stage !== "running"}>

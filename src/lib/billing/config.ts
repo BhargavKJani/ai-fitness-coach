@@ -48,19 +48,19 @@ export const PRICING_COPY = {
 
 export const PLAN_FEATURES: Record<PlanId, string[]> = {
   free: [
-    "Rep counting and live form checks",
+    "Rep counting, form checks and voice coach",
     "Squats, push-ups and curls",
-    "3 AI weekly plans by Claude",
+    "3 AI workout or meal plans by Claude",
     "Last 7 days of workout history",
   ],
   day: [
-    "Up to 5 AI weekly plans in 24 hours",
+    "Up to 5 AI workout or Indian meal plans in 24 hours",
     "Full form report after every workout",
     "Unlimited workout history",
     "Everything in Free",
   ],
   month: [
-    "Up to 30 AI weekly plans in 30 days",
+    "Up to 30 AI workout or Indian meal plans in 30 days",
     "Full form report after every workout",
     "Unlimited workout history",
     "Best for building a daily habit",
