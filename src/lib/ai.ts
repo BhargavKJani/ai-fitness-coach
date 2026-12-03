@@ -178,14 +178,15 @@ export async function generateMeals(req: MealRequest, allowAi = aiEnabled()): Pr
   try {
     const response = await client.beta.messages.create({
       model: MODEL,
-      max_tokens: 6000,
+      max_tokens: 12000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
-      output_config: { format: { type: "json_schema", schema: MEAL_SCHEMA } },
+      output_config: { effort: "low", format: { type: "json_schema", schema: MEAL_SCHEMA } },
       system: MEAL_SYSTEM,
       messages: [{ role: "user", content: user }],
     });
     if (response.stop_reason === "refusal") return { plan: generateDemoMeals(req), mode: "demo", warning: "The AI declined this request; showing a template menu." };
+    if (response.stop_reason === "max_tokens") throw new Error("menu cut off (max_tokens)");
     const parsed: unknown = JSON.parse(response.content.map((b) => (b.type === "text" ? b.text : "")).join(""));
     if (!isMealPlanShape(parsed)) throw new Error("Model returned an unexpected meal plan shape");
     return {
