@@ -4,6 +4,8 @@ name: Post-deploy smoke test
 # fail loudly if the site, its status API or a key page is broken.
 on:
   deployment_status:
+  schedule:
+    - cron: "17 2 * * *" # daily 07:47 IST: catches expired keys or a broken deploy
   workflow_dispatch:
     inputs:
       url:
@@ -15,7 +17,7 @@ permissions:
 
 jobs:
   smoke:
-    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -23,5 +25,8 @@ jobs:
       - name: Check the deployment
         env:
           URL: ${{ github.event.deployment_status.environment_url || inputs.url }}
-          ENVIRONMENT: ${{ github.event.deployment_status.environment || 'manual' }}
-        run: bash scripts/smoke.sh "${URL:-$(cat .github/production-url)}" "$ENVIRONMENT"
+          ENVIRONMENT: ${{ github.event.deployment_status.environment }}
+        run: |
+          # No URL given (schedule or manual run) → check production strictly.
+          if [ -z "$URL" ]; then URL=$(cat .github/production-url); ENVIRONMENT=Production; fi
+          bash scripts/smoke.sh "$URL" "${ENVIRONMENT:-Preview}"
