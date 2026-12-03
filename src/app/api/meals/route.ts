@@ -2,6 +2,9 @@ import { generateMeals } from "@/lib/ai";
 import { parseMealRequest } from "@/lib/meals";
 import { aiGate } from "@/lib/billing/gate";
 
+// A 7-day, 28-meal plan can take ~40 s to write.
+export const maxDuration = 120;
+
 export async function POST(request: Request) {
   let body: unknown;
   try {

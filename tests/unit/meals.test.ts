@@ -25,6 +25,8 @@ describe("meal plans", () => {
     const names = (r: Partial<MealRequest>) => generateDemoMeals({ ...base, ...r }).days.flatMap((d) => d.meals.map((m) => m.name.toLowerCase()));
     expect(names({ diet: "veg" }).some((n) => /egg|chicken|fish/.test(n))).toBe(false);
     expect(names({ diet: "jain" }).some((n) => /egg|chicken|poha|rajma|chole|sambar|upma|onion/.test(n))).toBe(false);
+    const jainGroceries = generateDemoMeals({ ...base, diet: "jain" }).groceries.join(" ").toLowerCase();
+    expect(jainGroceries).not.toMatch(/onion|garlic|potato|carrot|beetroot|radish|ginger|egg/);
     expect(names({ diet: "vegan" }).some((n) => /paneer|curd|buttermilk|ghee/.test(n))).toBe(false);
     expect(names({ diet: "nonveg", goal: "build-muscle" }).some((n) => /chicken|fish|egg/.test(n))).toBe(true);
   });

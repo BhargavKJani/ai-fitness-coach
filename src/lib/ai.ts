@@ -151,7 +151,7 @@ Write a 7-day home-cooked Indian meal plan (Monday to Sunday, exactly 7 entries)
 Use everyday dishes an Indian family actually cooks, matching the region, diet and budget. Hit the daily calorie and protein targets within about 10%.
 Strict diet rules: Vegetarian = no meat, fish or egg. Eggetarian = vegetarian plus eggs. Jain = vegetarian with no onion, garlic, potato, carrot, beetroot or other root vegetables, and no egg. Vegan = no dairy, ghee, honey, egg or meat.
 Portions use Indian household measures (katori, roti count, cups, grams). Vary dishes across the week.
-Give a combined weekly grocery list (20–35 items) and 3–4 short practical tips. Never suggest crash diets, supplements or medicines.
+Keep it compact: dish names under 6 words, portions under 5 words. Give a combined weekly grocery list (20–30 items, 1–3 words each) and 3 short practical tips. Never suggest crash diets, supplements or medicines.
 Keep "title" under 60 characters. Respond with the JSON object only.`;
 
 export interface MealResult {
@@ -178,7 +178,7 @@ export async function generateMeals(req: MealRequest, allowAi = aiEnabled()): Pr
   try {
     const response = await client.beta.messages.create({
       model: MODEL,
-      max_tokens: 8000,
+      max_tokens: 6000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       output_config: { format: { type: "json_schema", schema: MEAL_SCHEMA } },
@@ -202,6 +202,8 @@ export async function generateMeals(req: MealRequest, allowAi = aiEnabled()): Pr
     };
   } catch (err) {
     console.error("[meals] falling back to demo menu:", err);
-    return { plan: generateDemoMeals(req), mode: "demo", warning: "AI request failed; showing a template menu." };
+    const e = err as { status?: number; message?: string };
+    const code = (e?.status ? `http-${e.status}: ` : "") + String(e?.message ?? err).replace(/sk-ant-[\w-]+/g, "[key]").slice(0, 140);
+    return { plan: generateDemoMeals(req), mode: "demo", warning: `AI request failed (${code}); showing a template menu.` };
   }
 }

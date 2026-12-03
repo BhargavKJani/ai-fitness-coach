@@ -111,7 +111,7 @@ const DISHES: Record<Meal["slot"], Dish[]> = {
     { name: "Vegetable poha with peanuts", portion: "1.5 cups", kcal: 360, protein: 10, tags: ["west", "root"], cheap: true, groceries: ["Poha", "Peanuts", "Onion"] },
     { name: "Idli with sambar", portion: "4 idlis + 1 bowl", kcal: 400, protein: 15, tags: ["south", "root"], cheap: true, groceries: ["Idli batter", "Toor dal", "Drumstick"] },
     { name: "Besan chilla with curd", portion: "2 chillas + ½ cup curd", kcal: 390, protein: 19, tags: ["north", "dairy"], cheap: true, groceries: ["Besan", "Curd"] },
-    { name: "Masala oats with vegetables", portion: "1 bowl", kcal: 330, protein: 12, tags: [], cheap: true, groceries: ["Oats", "Carrot", "Peas"] },
+    { name: "Masala oats with vegetables", portion: "1 bowl", kcal: 330, protein: 12, tags: ["root"], cheap: true, groceries: ["Oats", "Carrot", "Peas"] },
     { name: "Ragi dosa with peanut chutney", portion: "2 dosas", kcal: 380, protein: 11, tags: ["south"], groceries: ["Ragi flour", "Peanuts"] },
     { name: "Paneer bhurji with 2 rotis", portion: "100 g paneer", kcal: 480, protein: 26, tags: ["north", "dairy", "root"], groceries: ["Paneer", "Whole-wheat atta", "Onion"] },
     { name: "Masala omelette with toast", portion: "3 eggs + 2 slices", kcal: 420, protein: 24, tags: ["egg", "root"], cheap: true, groceries: ["Eggs", "Brown bread", "Onion"] },
