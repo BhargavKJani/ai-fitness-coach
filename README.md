@@ -10,6 +10,7 @@
 <p align="center">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-a3e635?style=for-the-badge"></a>
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?style=for-the-badge&logo=nextdotjs">
+  <a href="https://github.com/BhargavKJani/ai-fitness-coach/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/BhargavKJani/ai-fitness-coach/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white">
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white">
   <img alt="MediaPipe" src="https://img.shields.io/badge/MediaPipe-Pose_Landmarker-0097A7?style=for-the-badge&logo=google&logoColor=white">
@@ -173,3 +174,9 @@ PulseForm gives general fitness guidance, not medical advice. Stop if anything h
 ## 📄 License
 
 [MIT](LICENSE) © 2026 Bhargav Jani
+
+## CI/CD
+
+Every push and pull request runs **GitHub Actions** (`.github/workflows/ci.yml`): typecheck, lint, unit tests, production build and Playwright browser tests. Vercel deploys `main` automatically, and `.github/workflows/smoke.yml` checks each successful deployment (pages, `/api/status`, payments and AI switched on in production) with `scripts/smoke.sh`.
+
+Working on this repo with Claude Code? The project skills in `.claude/skills/` explain the app (features → code, rules) and the **release** procedure.

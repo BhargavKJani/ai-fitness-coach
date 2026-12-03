@@ -1,0 +1,27 @@
+name: Post-deploy smoke test
+
+# Vercel reports each deployment back to GitHub. When one succeeds, hit the live URL and
+# fail loudly if the site, its status API or a key page is broken.
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Site URL to check (defaults to production)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    if: github.event_name == 'workflow_dispatch' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the deployment
+        env:
+          URL: ${{ github.event.deployment_status.environment_url || inputs.url }}
+          ENVIRONMENT: ${{ github.event.deployment_status.environment || 'manual' }}
+        run: bash scripts/smoke.sh "${URL:-$(cat .github/production-url)}" "$ENVIRONMENT"
