@@ -39,10 +39,10 @@ export function useSessions(): WorkoutSession[] {
 }
 
 /** Pro features: a paid Day pass or Monthly plan when payments are on; otherwise the local demo toggle. */
+/** Paid plan when payments are on; in demo-only mode every Pro feature is free. */
 export function usePro(): boolean {
-  const local = useSyncExternalStore(subscribe, store.isPro, () => false);
   const acc = useAccount();
-  return acc.billing ? !!acc.account?.paid : local;
+  return acc.billing ? !!acc.account?.paid : true;
 }
 
 export function useSavedPlan(): WeeklyPlan | null {

@@ -5,16 +5,17 @@ test.describe("landing & pricing", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("sees every rep");
     await expect(page.getByText("LIVE DEMO")).toBeVisible();
-    await expect(page.getByTestId("tier-free")).toContainText("$0");
-    await expect(page.getByTestId("tier-pro")).toContainText("$9.99");
+    await expect(page.getByTestId("plan-free")).toContainText("₹0");
+    await expect(page.getByTestId("plan-month")).toContainText("₹49");
   });
 
-  test("yearly toggle and demo Pro activation", async ({ page }) => {
+  test("demo-only pricing: ₹ plans marked coming soon", async ({ page }) => {
     await page.goto("/pricing");
-    await page.getByRole("switch", { name: "Toggle yearly billing" }).click();
-    await expect(page.getByTestId("tier-pro")).toContainText("$79");
-    await page.getByTestId("pro-toggle").click();
-    await expect(page.getByTestId("pro-toggle")).toContainText("Pro active");
+    await expect(page.getByTestId("demo-banner")).toContainText("Demo mode");
+    await expect(page.getByTestId("plan-day")).toContainText("₹9");
+    await expect(page.getByTestId("buy-month")).toBeDisabled();
+    await page.getByTestId("demo-start").click();
+    await expect(page).toHaveURL(/\/workout/);
   });
 });
 
@@ -81,8 +82,8 @@ test.describe("dashboard", () => {
     await page.getByTestId("seed-btn").click();
     await expect(page.getByTestId("history-table")).toBeVisible();
     await expect(page.getByTestId("kpi-streak")).toContainText("6");
-    // Free plan hides sessions older than 7 days.
-    await expect(page.getByText(/older sessions? hidden on the Free plan/)).toBeVisible();
+    // Demo-only mode: full history is free (no "hidden on the Free plan" notice).
+    await expect(page.getByText(/older sessions? hidden on the Free plan/)).toHaveCount(0);
   });
 });
 

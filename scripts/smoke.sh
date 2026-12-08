@@ -17,8 +17,13 @@ check /this-page-does-not-exist 404
 status=$(curl -s --max-time 20 "$URL/api/status" || true)
 echo "status: $status"
 echo "$status" | grep -q '"billing"' || { echo "✗ /api/status did not return JSON"; fail=1; }
-# Production must actually sell: payments and Claude switched on.
-if [[ "$ENVIRONMENT" == *roduction* ]]; then
+if echo "$status" | grep -q '"demoOnly":true'; then
+  # Demo-only mode (APP_MODE not "live"): nothing may charge money or spend Claude credits.
+  echo "$status" | grep -q '"billing":false' || { echo "✗ demo-only site has payments ON"; fail=1; }
+  echo "$status" | grep -q '"ai":false' || { echo "✗ demo-only site has Claude ON"; fail=1; }
+  [ $fail = 0 ] && echo "✓ demo-only: payments and Claude are off"
+elif [[ "$ENVIRONMENT" == *roduction* ]]; then
+  # Production must actually sell: payments and Claude switched on.
   echo "$status" | grep -q '"billing":true' || { echo "✗ payments are OFF in production (check Supabase/Razorpay env vars)"; fail=1; }
   echo "$status" | grep -q '"ai":true' || { echo "✗ Claude AI is OFF in production (check ANTHROPIC_API_KEY)"; fail=1; }
 fi

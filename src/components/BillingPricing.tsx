@@ -34,8 +34,11 @@ const fmtDate = (iso: string) =>
 
 const gradient = `linear-gradient(135deg, ${THEME.accent}, ${THEME.accent2})`;
 
-/** Free / Day pass / Monthly plans with Razorpay UPI checkout. Shown when payments are configured. */
-export function BillingPricing({ compact = false }: { compact?: boolean }) {
+/**
+ * Free / Day pass / Monthly plans with Razorpay UPI checkout. With `demo`, the same plans are shown
+ * for information only: payments are switched off and everything in the app is free to try.
+ */
+export function BillingPricing({ compact = false, demo = false, startHref = "/" }: { compact?: boolean; demo?: boolean; startHref?: string }) {
   const acc = useAccount();
   const [busy, setBusy] = useState<PaidPlanId | null>(null);
   const [msg, setMsg] = useState<{ kind: "ok" | "err" | "info"; text: string } | null>(null);
@@ -128,7 +131,13 @@ export function BillingPricing({ compact = false }: { compact?: boolean }) {
         </div>
       )}
 
-      {current && (
+      {demo && (
+        <div className="mx-auto mb-8 max-w-2xl rounded-2xl border border-amber-300/30 bg-amber-300/10 p-4 text-center text-sm text-amber-100" data-testid="demo-banner">
+          <b>Demo mode.</b> Payments are switched off and everything is free to try, with quick built-in AI answers. Paid plans with Claude are coming soon.
+        </div>
+      )}
+
+      {!demo && current && (
         <p className="mb-6 text-center text-sm text-white/60" data-testid="current-plan">
           {current.paid
             ? `You're on the ${PAID_PLANS[current.plan as PaidPlanId].name} until ${fmtDate(current.expiresAt!)} · ${current.left} of ${current.limit} ${USE_NAME.many} left`
@@ -174,7 +183,22 @@ export function BillingPricing({ compact = false }: { compact?: boolean }) {
                     <li key={f} className="flex gap-2"><span style={{ color: THEME.accent }}>✓</span>{f}</li>
                   ))}
                 </ul>
-                {c.id === "free" ? (
+                {demo ? (
+                  c.id === "free" ? (
+                    <a
+                      href={startHref}
+                      className="mt-8 block w-full rounded-xl px-4 py-3 text-center text-sm font-semibold"
+                      style={{ backgroundImage: gradient, color: "#0b0c16" }}
+                      data-testid="demo-start"
+                    >
+                      Try it free
+                    </a>
+                  ) : (
+                    <button className="mt-8 w-full cursor-not-allowed rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white/50" disabled data-testid={`buy-${c.id}`}>
+                      Coming soon
+                    </button>
+                  )
+                ) : c.id === "free" ? (
                   <button
                     className="mt-8 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/5 disabled:opacity-50"
                     disabled={!!current}
@@ -200,7 +224,7 @@ export function BillingPricing({ compact = false }: { compact?: boolean }) {
       </div>
 
       <p className="mt-8 text-center text-xs text-white/40">
-        Secure UPI payments by Razorpay. Plans don&apos;t renew automatically. Buying the same plan again while it&apos;s active adds more time and resets your {USE_NAME.many}.
+        {demo ? "When paid plans open: " : ""}Secure UPI payments by Razorpay. Plans don&apos;t renew automatically. Buying the same plan again while it&apos;s active adds more time and resets your {USE_NAME.many}.
         Questions? Email er.janibhargavk@gmail.com.
       </p>
     </div>

@@ -74,7 +74,16 @@ export function isPaidPlan(v: unknown): v is PaidPlanId {
 export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString("en-IN")}`;
 
 /** Billing is on only when every key it needs is set. Without them the app stays in free demo mode. */
+/**
+ * Demo-only mode (the default): payments and Claude are off, every feature uses its free demo engine,
+ * and no money moves. Set APP_MODE=live in Vercel to switch on Google sign-in, Razorpay plans and Claude.
+ */
+export function demoOnly(): boolean {
+  return process.env.APP_MODE?.trim().toLowerCase() !== "live";
+}
+
 export function billingEnabled(): boolean {
+  if (demoOnly()) return false;
   return [
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
